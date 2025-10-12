@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class UpdateUser extends StatefulWidget {
   const UpdateUser({super.key});
@@ -89,9 +91,35 @@ class _UpdateUserState extends State<UpdateUser> {
               margin: const EdgeInsets.fromLTRB(10, 0, 10, 20),
               child: ElevatedButton(
                 child: const Text("Enregistrer"),
-                onPressed: () {
+                onPressed: () async {
                   if (_keyForm.currentState!.validate()) {
                     _keyForm.currentState!.save();
+                    // Custom URL for updating user info
+                    final url = Uri.parse("http://10.0.2.2:9090/update_user");
+                    final response = await http.post(
+                      url,
+                      headers: {"Content-Type": "application/json"},
+                      body: json.encode({
+                        "currentPassword": _currentPassword,
+                        "newPassword": _newPassword,
+                        "address": _address,
+                      }),
+                    );
+                    String message;
+                    if (response.statusCode == 200) {
+                      message = "Profil mis à jour avec succès.";
+                    } else {
+                      message = "Erreur lors de la mise à jour du profil.";
+                    }
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          title: const Text("Résultat"),
+                          content: Text(message),
+                        );
+                      },
+                    );
                   }
                 },
               ),

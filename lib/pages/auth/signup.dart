@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class Signup extends StatefulWidget {
   const Signup({super.key});
@@ -38,9 +40,10 @@ class _SignupState extends State<Signup> {
                   _username = value;
                 },
                 validator: (String? value) {
-                  if(value!.isEmpty || value.length < 5) {
+                  if (value == null || value.isEmpty || value.length < 5) {
                     return "Le nom d'utilisateur doit contenir au moins 5 caractères.";
                   }
+                  return null;
                 },
               ),
             ),
@@ -53,10 +56,11 @@ class _SignupState extends State<Signup> {
                   _email = value;
                 },
                 validator: (String? value) {
-                  RegExp regex = RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+");
-                  if(value!.isEmpty || !regex.hasMatch(value)) {
+                  RegExp regex = RegExp(r"^[a-zA-Z0-9.a-zA-Z0-9.!#\$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+",);
+                  if (value == null || value.isEmpty || !regex.hasMatch(value)) {
                     return "Veuillez entrer une adresse email valide.";
                   }
+                  return null;
                 },
               ),
             ),
@@ -69,9 +73,10 @@ class _SignupState extends State<Signup> {
                   _password = value;
                 },
                 validator: (String? value) {
-                  if(value!.isEmpty || value.length < 5) {
+                  if (value == null || value.isEmpty || value.length < 5) {
                     return "Le mot de passe doit contenir au moins 5 caractères.";
                   }
+                  return null;
                 },
               ),
             ),
@@ -86,7 +91,7 @@ class _SignupState extends State<Signup> {
                   }
                 },
                 validator: (String? value) {
-                  if(value!.isEmpty || int.parse(value) > 2025) {
+                  if (value == null || value.isEmpty || int.parse(value) > 2025) {
                     return "Veuillez entrer une année de naissance valide.";
                   }
                   return null;
@@ -102,9 +107,10 @@ class _SignupState extends State<Signup> {
                   _address = value;
                 },
                 validator: (String? value) {
-                  if(value!.isEmpty || value.length < 20) {
+                  if (value == null || value.isEmpty || value.length < 20) {
                     return "L'adresse doit contenir au moins 20 caractères.";
                   }
+                  return null;
                 },
               ),
             ),
@@ -113,17 +119,33 @@ class _SignupState extends State<Signup> {
               children: [
                 ElevatedButton(
                   child: const Text("S'inscrire"),
-                  onPressed: () {
+                  onPressed: () async {
                     if(_formKey.currentState!.validate()) {
                       _formKey.currentState!.save();
-
-                      String message = "Username: $_username\nEmail: $_email\nMot de passe: $_password\nAnnée de naissance: $_birthYear\nAdresse: $_address";
-
+                      // Custom URL for user signup
+                      final url = Uri.parse("http://10.0.2.2:9090/signup");
+                      final response = await http.post(
+                        url,
+                        headers: {"Content-Type": "application/json"},
+                        body: json.encode({
+                          "username": _username,
+                          "email": _email,
+                          "password": _password,
+                          "birthYear": _birthYear,
+                          "address": _address,
+                        }),
+                      );
+                      String message;
+                      if (response.statusCode == 200) {
+                        message = "Inscription réussie.";
+                      } else {
+                        message = "Erreur lors de l'inscription.";
+                      }
                       showDialog(
                         context: context,
                         builder: (BuildContext context) {
                           return AlertDialog(
-                            title:  const Text("Coordonnées"),
+                            title:  const Text("Résultat"),
                             content: Text(message),
                           );
                         }

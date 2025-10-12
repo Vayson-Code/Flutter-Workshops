@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class ResetPassword extends StatefulWidget {
   const ResetPassword({super.key});
@@ -48,9 +50,33 @@ class _ResetPasswordState extends State<ResetPassword> {
                 margin: const EdgeInsets.fromLTRB(10, 20, 10, 0),
                 child: ElevatedButton(
                   child: const Text("Réinitialiser le mot de passe"),
-                  onPressed: () {
+                  onPressed: () async {
                     if (_keyForm.currentState!.validate()) {
                       _keyForm.currentState!.save();
+                      // Custom URL for resetting password
+                      final url = Uri.parse("http://10.0.2.2:9090/reset_password");
+                      final response = await http.post(
+                        url,
+                        headers: {"Content-Type": "application/json"},
+                        body: json.encode({
+                          "username": _username,
+                        }),
+                      );
+                      String message;
+                      if (response.statusCode == 200) {
+                        message = "Mot de passe réinitialisé avec succès.";
+                      } else {
+                        message = "Erreur lors de la réinitialisation du mot de passe.";
+                      }
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                            title: const Text("Résultat"),
+                            content: Text(message),
+                          );
+                        },
+                      );
                     }
                   },
                 )),
