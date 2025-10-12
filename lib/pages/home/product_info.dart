@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../entities/game.dart';
+import '../product_details.dart';
 
 class ProductInfo extends StatelessWidget {
   final Game _game;
@@ -10,30 +11,37 @@ class ProductInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Row(
-        children: [
-          Container(
-            margin: const EdgeInsets.all(10),
-            child: Image.asset(
-              _game.image,
-              width: 200,
-              height: 110,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(context, MaterialPageRoute(
+              builder: (context) => ProductDetails(_game)
+          ));
+        },
+        child: Row(
+          children: [
+            Container(
+              margin: const EdgeInsets.all(10),
+              child: Image.network(
+                "http://10.0.2.2:9090/img/${_game.image}",
+                width: 200,
+                height: 110,
+              ),
             ),
-          ),
-          const SizedBox(
-            width: 20,
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(_game.title),
-              Text(
-                "${_game.price} TND",
-                textScaleFactor: 2,
-              )
-            ],
-          )
-        ],
+            const SizedBox(
+              width: 20,
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_game.title),
+                Text(
+                  "${_game.price} TND",
+                  textScaleFactor: 2,
+                )
+              ],
+            )
+          ],
+        ),
       ),
     );
   }

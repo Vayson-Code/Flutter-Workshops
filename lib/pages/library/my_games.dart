@@ -26,21 +26,16 @@ class _MyGamesState extends State<MyGames> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Ma bibliothèque"),
-      ),
-      body: GridView.builder(
-        itemCount: _games.length,
-        itemBuilder: (BuildContext context, int index) {
-          return MyGameInfo(_games[index]);
-        },
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+    return GridView.builder(
+      itemCount: _games.length,
+      itemBuilder: (BuildContext context, int index) {
+        return MyGameInfo(_games[index]);
+      },
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           mainAxisSpacing: 5,
           crossAxisSpacing: 5,
           mainAxisExtent: 120
-        ),
       ),
     );
   }
