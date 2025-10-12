@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'reset_password.dart';
 
 class Signin extends StatefulWidget {
   const Signin({super.key});
@@ -86,7 +87,7 @@ class _SigninState extends State<Signin> {
               child: ElevatedButton(
                 style: ButtonStyle(
                   backgroundColor:
-                  MaterialStateProperty.all<Color>(Colors.red),
+                    WidgetStateProperty.all(Colors.red),
                 ),
                 child: const Text("Créer un compte"),
                 onPressed: () {
@@ -96,12 +97,20 @@ class _SigninState extends State<Signin> {
             ),
             Container(
               margin: const EdgeInsets.fromLTRB(0, 20, 0, 0),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text("Mot de passe oublié ?"),
                   SizedBox(width: 10),
-                  Text("Cliquez ici", style: TextStyle(color: Colors.blue)),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => ResetPassword()),
+                      );
+                    },
+                    child: Text("Cliquez ici", style: TextStyle(color: Colors.blue)),
+                  ),
                 ],
               ),
             ),
